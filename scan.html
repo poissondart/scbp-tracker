@@ -2078,7 +2078,7 @@ const BX_ORE_INFO = {
   Stileron: { g: "BoreMax", alt: "Sabir", pocket: "Väčšina kameňa má kvalitu ~330 (pod štandardom 500), kvalitný je len <b>pocket 10–16 % s Q 517–1000</b>.",
     tip: "Stileron je veľmi nestabilný (instability ~870) → <b>BoreMax</b> (−70 % instability), Sabir vynechaj.",
     refine: "Žiadna stanica nemá bonus – Ruin, Checkmate, Orbituary alebo brána. Dinyx/Ferron pre výťažok.",
-    sell: "Nyx Gateway 150k · Pyro outposty 130k · Ruin 110k", where: "Akiro Cluster, potom RMB polia (deep space pri starých bázach); Pyro I, Monox, Bloom, Pyro IV, Terminus" },
+    sell: "Nyx Gateway 150k · Pyro outposty 130k · Ruin 110k", where: "RMB polia (deep space pri starých bázach), Pyro I, Monox, Bloom, Pyro IV, Terminus (Akiro Cluster sa v hre pri Pyro I L3 nenašiel)" },
 };
 function bxOreCell(cfg, rock, gadget) {
   const e = bxEval(cfg.t, rock, gadget);
@@ -2429,15 +2429,17 @@ const WM_MINOR = {
   Copper: { "Hurston": "Tin", "Ita": "Tin", "Arial": "Tin", "Ignis (Pyro V)": "Tin", "Monox (Pyro II)": "Tin" },
   Agricium: { "Aberdeen": "Titanium", "Ita": "Aslarite", "Yela Belt": "Titanium", "Aaron Halo": "Aslarite", "Magda": "Titanium", "Arial": "Ouratite", "Hurston": "Ouratite", "Fuego (Pyro V)": "Aslarite" },
 };
+// Lokality, ktoré sa v hre nepodarilo nájsť
+const WM_BAD = { "Akiro Cluster": "v hre pri Pyro I L3 nenájdené (1. 12. 2026)" };
 function wmRender(o) {
   const out = document.getElementById("wmOut");
   if (!o) { out.innerHTML = `<div class="bx-hint">Vyber rudu — ukážem miesta od najčastejšieho výskytu a rafinérie s bonusom.</div>`; return; }
   if (WM_GEM[o]) { wmRenderGem(o, out); return; }
   const minor = WM_MINOR[o] || {};
-  const rows = WM_LOC[o].filter(r => WM_SYS === "all" || r[1] === WM_SYS).slice().sort((a, b) => (!!minor[a[0]] - !!minor[b[0]]) || b[2] - a[2]);
+  const rows = WM_LOC[o].filter(r => WM_SYS === "all" || r[1] === WM_SYS).slice().sort((a, b) => ((!!minor[a[0]] || !!WM_BAD[a[0]]) - (!!minor[b[0]] || !!WM_BAD[b[0]])) || b[2] - a[2]);
   const max = Math.max(...WM_LOC[o].map(r => r[2]));
-  const locHtml = rows.length ? rows.map(r => `<div class="wm-row"${minor[r[0]] ? ' style="opacity:.55"' : ""}>
-      <span class="wm-loc">${r[0]}${minor[r[0]] ? ` <small>⚠ len prímes v ${minor[r[0]]} (5–10 %)</small>` : ""}</span><span class="wm-badge wm-${r[1].toLowerCase()}">${r[1]}</span>
+  const locHtml = rows.length ? rows.map(r => `<div class="wm-row"${minor[r[0]] || WM_BAD[r[0]] ? ' style="opacity:.55"' : ""}>
+      <span class="wm-loc">${r[0]}${minor[r[0]] ? ` <small>⚠ len prímes v ${minor[r[0]]} (5–10 %)</small>` : ""}${WM_BAD[r[0]] ? ` <small>⚠ ${WM_BAD[r[0]]}</small>` : ""}</span><span class="wm-badge wm-${r[1].toLowerCase()}">${r[1]}</span>
       <span class="wm-bar"><i style="width:${Math.max(4, r[2] / max * 100)}%"></i></span><span class="wm-pct">${r[2]} %</span></div>`).join("")
     : `<div class="bx-hint">V tomto systéme sa ${o} neťaží.</div>`;
   const refs = (WM_REFY[o] || []).filter(r => WM_SYS === "all" || r[1] === WM_SYS).slice().sort((a, b) => b[2] - a[2]);
