@@ -2099,7 +2099,7 @@ function bxRenderOrePanel(rock, gadget) {
       <div class="bx-pl-t">bez gadgetu: ${a.txt} · <b>s ${info.g}${info.g === "Sabir" ? " (95 %+)" : ""}: ${b.txt}</b> (instability ~${Math.round(b.inst)})${alt ? ` · s ${info.alt}: ${alt.txt} (instability ~${Math.round(alt.inst)})` : ""}${b.cls === "no" ? "<br>Sólo to nedá – potrebuješ druhú vežu alebo silnejší (crafted) Helix." : ""}</div></div>`;
   }).join("");
   const infoHtml = info.pocket ? `<div class="bx-plan-sub" style="margin-top:6px">Kvalita a pocket</div>
-    <div class="bx-check-l">${info.pocket}<br>${info.tip}<br>☐ Pocket rafinuj ako <b>samostatnú zákazku</b>, nemiešaj s bulkom (odporúčanie reportu; či sa kvalita priemeruje, je zatiaľ neoverené).<br>☐ Kvalitný pocket nepredávaj s bulkom – hodí sa na craft (powerplanty, štíty).</div>
+    <div class="bx-check-l">${info.pocket}<br>${info.tip}<br>☐ Rafinéria drží kvalitu podľa vstupu (nepriemeruje) – pocket a bulk vyjdú ako samostatné položky. Pre prehľad ho môžeš dať do vlastnej zákazky.<br>☐ Kvalitný pocket nepredávaj s bulkom – hodí sa na craft (powerplanty, štíty).</div>
     <div class="mc-note">Kde: ${info.where}<br>Rafinácia: ${info.refine}<br>Predaj: ${info.sell}</div>` : "";
   // 2) tabuľka fragmentov – rovnaká resistance/instability, rôzne hmotnosti, bez gadgetu
   const masses = [8000, 12000, 14000, 17000, 20000, 25000, 30000];
