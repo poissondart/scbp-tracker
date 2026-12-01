@@ -2424,14 +2424,20 @@ function wmPick(o) {
   wmRender(o);
 }
 
+// Miesta, kde je ruda len PRÍMES v ložisku inej rudy (5–10 % výťažku), nie samostatný kameň – SC Blueprint Finder (4.10)
+const WM_MINOR = {
+  Copper: { "Hurston": "Tin", "Ita": "Tin", "Arial": "Tin", "Ignis (Pyro V)": "Tin", "Monox (Pyro II)": "Tin" },
+  Agricium: { "Aberdeen": "Titanium", "Ita": "Aslarite", "Yela Belt": "Titanium", "Aaron Halo": "Aslarite", "Magda": "Titanium", "Arial": "Ouratite", "Hurston": "Ouratite", "Fuego (Pyro V)": "Aslarite" },
+};
 function wmRender(o) {
   const out = document.getElementById("wmOut");
   if (!o) { out.innerHTML = `<div class="bx-hint">Vyber rudu — ukážem miesta od najčastejšieho výskytu a rafinérie s bonusom.</div>`; return; }
   if (WM_GEM[o]) { wmRenderGem(o, out); return; }
-  const rows = WM_LOC[o].filter(r => WM_SYS === "all" || r[1] === WM_SYS);
+  const minor = WM_MINOR[o] || {};
+  const rows = WM_LOC[o].filter(r => WM_SYS === "all" || r[1] === WM_SYS).slice().sort((a, b) => (!!minor[a[0]] - !!minor[b[0]]) || b[2] - a[2]);
   const max = Math.max(...WM_LOC[o].map(r => r[2]));
-  const locHtml = rows.length ? rows.map(r => `<div class="wm-row">
-      <span class="wm-loc">${r[0]}</span><span class="wm-badge wm-${r[1].toLowerCase()}">${r[1]}</span>
+  const locHtml = rows.length ? rows.map(r => `<div class="wm-row"${minor[r[0]] ? ' style="opacity:.55"' : ""}>
+      <span class="wm-loc">${r[0]}${minor[r[0]] ? ` <small>⚠ len prímes v ${minor[r[0]]} (5–10 %)</small>` : ""}</span><span class="wm-badge wm-${r[1].toLowerCase()}">${r[1]}</span>
       <span class="wm-bar"><i style="width:${Math.max(4, r[2] / max * 100)}%"></i></span><span class="wm-pct">${r[2]} %</span></div>`).join("")
     : `<div class="bx-hint">V tomto systéme sa ${o} neťaží.</div>`;
   const refs = (WM_REFY[o] || []).filter(r => WM_SYS === "all" || r[1] === WM_SYS).slice().sort((a, b) => b[2] - a[2]);
@@ -2450,7 +2456,7 @@ function wmRender(o) {
     ${wmHaloHtml(o)}
     <div class="wm-h">Rafinérie <em>bonus / postih výťažku</em></div>${refHtml}
     <div class="wm-h">Kde predať <em>aUEC/SCU (rafinované)</em></div>${sellHtml}
-    <div class="bx-foot">Zdroj: scminer.rocks (4.10.3), Levski podľa Ironanvil Gaming. % = pravdepodobnosť, že ložisko na danom mieste obsahuje túto rudu. Rafinérie neuvedené v zozname majú základný výťažok. Výkupné ceny: starcitizen.tools/UEX (4.10.3), menia sa podľa dopytu — pred predajom over v termináli.</div>`;
+    <div class="bx-foot">Zdroj: scminer.rocks (4.10.3), Levski podľa Ironanvil Gaming. % = pravdepodobnosť, že ložisko na danom mieste obsahuje túto rudu. ⚠ „len prímes“ = ruda je len 5–10 % kameňa inej rudy, samostatné kamene tam nenájdeš (zoradené na koniec). Rafinérie neuvedené v zozname majú základný výťažok. Výkupné ceny: starcitizen.tools/UEX (4.10.3), menia sa podľa dopytu — pred predajom over v termináli.</div>`;
 }
 
 function wmRenderGem(o, out) {
