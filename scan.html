@@ -1001,6 +1001,15 @@ input{outline:none}
 .bx-mit{font-size:11px;color:var(--blue);line-height:1.5;margin-top:4px}
 .bx-frag{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;font-size:11px;color:var(--tx2)}
 .bx-frag .mc-input{width:90px;padding:4px 6px;font-size:12px}
+.sv-in{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.sv-in label{font-size:10px;color:var(--tx3);display:block;margin-bottom:2px}
+.sv-mode{display:flex;gap:6px;margin-bottom:6px}.sv-mode button{flex:1}
+.sv-rec{border:1px solid var(--line2);border-left:4px solid var(--green);background:var(--bg3);padding:8px 10px;margin:6px 0}
+.sv-rec.tight{border-left-color:var(--amber)}.sv-rec.no{border-left-color:var(--red)}
+.sv-rec .h{font-family:var(--mono);font-size:15px;color:var(--green);margin-bottom:4px}
+.sv-rec.tight .h{color:var(--amber)}.sv-rec.no .h{color:var(--red)}
+.sv-rec .d{font-size:12px;color:var(--tx2);line-height:1.6}
+.sv-tab td.l{text-align:left}
 .bx-otab{overflow-x:auto;margin:4px 0}.bx-otab table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:10px}
 .bx-otab th{color:var(--tx3);font-weight:400;padding:3px;text-align:center;border-bottom:1px solid var(--line)}
 .bx-otab td{padding:3px;text-align:center;border-bottom:1px solid var(--line)}
@@ -1089,6 +1098,7 @@ input{outline:none}
   <button class="tab" id="tab-mass" onclick="switchTab('mass')">◊ MASS</button>
   <button class="tab" id="tab-break" onclick="switchTab('break')">◊ BREAK</button>
   <button class="tab" id="tab-where" onclick="switchTab('where')">◊ KDE</button>
+  <button class="tab" id="tab-sav" onclick="switchTab('sav')">◊ SAV</button>
 </div>
 
 <div id="view-scan">
@@ -1241,6 +1251,41 @@ input{outline:none}
   </div>
 </div>
 <div id="wmOut" style="margin:0 10px"></div>
+</div>
+<div id="view-sav" style="display:none">
+<div class="panel compact-panel">
+  <div class="panel-header"><span class="panel-title">▸ SAVRILIUM SOLO</span><span class="panel-meta">MOLE · Helix II 3×S · Hofstede 2×S · Impact II 2×S+L</span></div>
+  <div class="panel-body">
+    <div class="sv-mode"><button class="bx-apply" id="svM0" onclick="svMode(0)">Hlavný kameň</button><button class="bx-apply" id="svM1" onclick="svMode(1)">Fragment</button></div>
+    <div class="sv-in">
+      <div><label>Hmotnosť (t)</label><input class="mc-input" id="svMass" type="text" inputmode="decimal" placeholder="napr. 55"></div>
+      <div><label>Resistance %</label><input class="mc-input" id="svRes" type="text" inputmode="decimal"></div>
+      <div><label>Instability</label><input class="mc-input" id="svInst" type="text" inputmode="decimal"></div>
+    </div>
+    <div class="mc-note">Hmotnosť stačí – resistance a instability sú predvyplnené typické hodnoty (prepíš zo skenu, ak sa líšia). Hmotnosť v kg sa prepočíta sama.</div>
+    <div id="svOut"></div>
+  </div>
+</div>
+<div class="panel compact-panel">
+  <div class="panel-header"><span class="panel-title">▸ Ťahák podľa veľkosti</span><span class="panel-meta" id="svTabMeta"></span></div>
+  <div class="panel-body"><div class="bx-otab sv-tab" id="svTable"></div>
+  <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Model je kalibrovaný na jednom kameni a podľa videa skôr podceňuje – skutočné limity budú asi o niečo vyššie.</div></div>
+</div>
+<div class="panel compact-panel">
+  <div class="panel-header"><span class="panel-title">▸ Postup</span></div>
+  <div class="panel-body"><div class="bx-check-l">
+  1. Naskenuj kameň → zadaj hmotnosť (a resistance/instability zo skenu).<br>
+  2. Gadget polož podľa odporúčania. Vo vesmíre drž pri kladení v ruke zbraň/medgun – postava sa ustáli. Sabir ukladaj znova, kým neukáže 90–98 %.<br>
+  3. Sadni do odporúčanej veže. Helix max. 30 m od kameňa, Hofstede do 60 m. Laser vypni a zapni → zelená zóna sa zobrazí v správnej veľkosti.<br>
+  4. Najprv bez modulov. Surge aktivuj až keď vidíš, že na zelenú nemáš silu, a po jednom. So Surge je zelená pri nižšom throttli – pred ňou uber.<br>
+  5. V zelenej throttle po 1 %. Keď kameň skáče → Lifeline (Impact). Ide to do červenej → rýchlo uber.<br>
+  6. Fragmenty: prepni hore na „Fragment“, zadaj hmotnosť. Väčšinou stačí Hofstede bez gadgetu.<br>
+  7. Zbieraj všetko – kvalitný je len pocket (10–16 % kameňa, Q 580–1000), zvyšok ~322.
+  </div>
+  <div class="mc-note">Gadgety: <b>Waveshift</b> = základ na Savrilium (zelená ×2, instability −35 %, v zelenej plní o 30 % pomalšie → míňa viac Surge). <b>Sabir</b> = len najväčšie kamene (resistance −50 %, zelená +50 %, instability +15 %). <b>BoreMax</b> na Savrilium nie – resistance +10 % a zelenú nezväčší.<br>
+  Moduly: Surge len Levski Refinery Shop · Lifeline ~800 v takmer každom Refinery Shope.<br>
+  Výťažok: rafinácia ~35 % surovej hmoty. Predaj: surový ~38k/SCU Stanton Gateway (Nyx), rafinovaný Golden Riviera 150k · Orison 130k.</div></div>
+</div>
 </div>
 <div id="view-mass-end-marker" style="display:none"></div>
 
@@ -2517,6 +2562,73 @@ function wmHaloHtml(o) {
 // ═══════════════════════════════════════════════
 // TABS
 // ═══════════════════════════════════════════════
+// ═══ SAVRILIUM SOLO — pevný setup, vyberie vežu + koľko Surge + gadget podľa hmotnosti ═══
+const SV_DEF = [{ res: 77, inst: 864 }, { res: 60, inst: 864 }]; // hlavný kameň (video 85 t) / čistý fragment
+let SV_MODE = 0;
+function svOptions() {
+  const o = [];
+  for (let k = 0; k <= 2; k++) o.push({ laser: "Hofstede-S2", short: "Hofstede", s: k, l: false, mods: Array(k).fill("Surge") });
+  for (let k = 0; k <= 2; k++) for (const l of [false, true]) o.push({ laser: "Impact II", short: "Impact", s: k, l, mods: [...Array(k).fill("Surge"), ...(l ? ["Lifeline"] : [])] });
+  for (let k = 0; k <= 3; k++) o.push({ laser: "Helix II", short: "Helix", s: k, l: false, mods: Array(k).fill("Surge") });
+  return o;
+}
+const SV_GAD = ["—", "Waveshift", "Sabir"];
+function svEvalAll(rock) {
+  const out = [];
+  svOptions().forEach(op => SV_GAD.forEach((g, gi) => {
+    const e = bxEval({ laser: op.laser, mods: op.mods }, rock, g);
+    const m = e.hasAct ? e.act.margin : e.pas.margin, inst = e.hasAct ? e.instAct : e.inst;
+    const ctrl = e.gz >= 1 || inst <= 600;           // dá sa udržať v zelenej?
+    const cls = m >= BX_MARGIN && ctrl ? "ok" : m >= 1 ? "tight" : "no";
+    const lp = { "Hofstede-S2": 0, "Impact II": 1, "Helix II": 2 }[op.laser];
+    const score = cls === "no" ? 9000 - m * 100 : (cls === "ok" ? 0 : 1000) + (ctrl ? 0 : 400) + gi * 100 + op.s * 12 + lp * 5 + (op.l ? (inst > 600 ? -3 : 4) : 0) - Math.min(m, 3);
+    out.push({ op, g, e, m, inst, gz: e.gz, cls, score, thr: Math.min(1, 1 / m) });
+  }));
+  return out.sort((a, b) => a.score - b.score);
+}
+function svLabel(x) {
+  return `${x.op.short}${x.op.s ? ` + ${x.op.s}× Surge` : ""}${x.op.l ? " + Lifeline" : ""}${x.g !== "—" ? ` · ${x.g}` : ""}`;
+}
+function svMode(i) {
+  SV_MODE = i;
+  ["svM0", "svM1"].forEach((id, j) => document.getElementById(id).style.borderColor = j === i ? "var(--green)" : "");
+  document.getElementById("svRes").value = SV_DEF[i].res; document.getElementById("svInst").value = SV_DEF[i].inst;
+  svCalc();
+}
+function svCalc() {
+  const out = document.getElementById("svOut"); if (!out) return;
+  let mass = num(document.getElementById("svMass").value);
+  const res = num(document.getElementById("svRes").value) ?? SV_DEF[SV_MODE].res, inst = num(document.getElementById("svInst").value) ?? SV_DEF[SV_MODE].inst;
+  svTable(res, inst);
+  if (!mass) { out.innerHTML = `<div class="mc-note">Zadaj hmotnosť kameňa.</div>`; return; }
+  if (mass < 1000) mass *= 1000;
+  const all = svEvalAll({ mass, res, inst }), best = all[0];
+  const rng = best.op.laser === "Helix II" ? "max. 30 m" : best.op.laser === "Hofstede-S2" ? "do 60 m" : "";
+  const head = best.cls === "no" ? "Sólo to nezlomíš" : svLabel(best);
+  let d = best.cls === "no"
+    ? `Ani Helix + 3× Surge + Sabir nestačí (${best.m.toFixed(2)}×). Potrebuješ druhú vežu obsadenú (kolega) alebo crafted Helix. Alebo nechaj kameň a hľadaj menší.`
+    : `Veža: <b>${best.op.laser}</b>${rng ? ` (${rng})` : ""} · ${best.op.s ? `aktivuj <b>${best.op.s}× Surge</b>` : "<b>bez Surge</b>"}${best.op.l ? " + <b>Lifeline</b>" : ""} · gadget: <b>${best.g === "—" ? "žiadny" : best.g}</b><br>
+       Sila ${best.m.toFixed(2)}× potreby → throttle okolo <b>${Math.round(best.thr * 100)} %</b> · zelená zóna ×${best.gz.toFixed(2)} · instability ~${Math.round(best.inst)}`
+      + (best.cls === "tight" ? `<br><i>Na hrane – ${best.m < BX_MARGIN ? "málo rezervy" : "úzka zelená pri vysokej instability"}. Choď pomaly, priprav Lifeline.</i>` : "")
+      + (best.g === "Sabir" ? `<br><i>Sabir zvyšuje instability – zelenú drž opatrne.</i>` : "");
+  const alts = all.filter(x => x !== best && x.cls !== "no").filter((x, i, a) => a.findIndex(y => y.op.laser === x.op.laser) === i).slice(0, 3);
+  out.innerHTML = `<div class="sv-rec ${best.cls}"><div class="h">${head}</div><div class="d">${d}</div></div>` +
+    (alts.length ? `<div class="bx-plan-sub">Iné možnosti</div>` + alts.map(x => `<div class="bx-pl ${x.cls}"><div class="bx-pl-top"><span><b>${svLabel(x)}</b></span><span>${x.m.toFixed(2)}×</span></div><div class="bx-pl-t">throttle ~${Math.round(x.thr * 100)} % · zelená ×${x.gz.toFixed(2)} · instability ~${Math.round(x.inst)}</div></div>`).join("") : "");
+}
+function svTable(res, inst) {
+  const el = document.getElementById("svTable"); if (!el) return;
+  const masses = SV_MODE ? [5, 8, 10, 12, 15, 18, 20, 25, 30] : [20, 30, 40, 45, 50, 55, 60, 70, 80, 90];
+  document.getElementById("svTabMeta").textContent = `${SV_MODE ? "fragment" : "hlavný kameň"} · res ${res} % · inst ${inst}`;
+  el.innerHTML = `<table><tr><th>t</th><th style="text-align:left">čím</th><th>sila</th><th>throttle</th></tr>` + masses.map(t => {
+    const b = svEvalAll({ mass: t * 1000, res, inst })[0];
+    return `<tr><td>${t}</td><td class="l bx-oc ${b.cls}">${b.cls === "no" ? "sólo nie" : svLabel(b)}</td><td class="bx-oc ${b.cls}">${b.m.toFixed(2)}×</td><td>${b.cls === "no" ? "–" : Math.round(b.thr * 100) + " %"}</td></tr>`;
+  }).join("") + `</table>`;
+}
+function svInit() {
+  ["svMass", "svRes", "svInst"].forEach(id => document.getElementById(id).addEventListener("input", svCalc));
+  svMode(0);
+}
+
 function switchTab(tab) {
   document.getElementById("tab-scan").classList.toggle("active", tab === "scan");
   document.getElementById("tab-mass").classList.toggle("active", tab === "mass");
@@ -2526,6 +2638,9 @@ function switchTab(tab) {
   document.getElementById("view-break").style.display = tab === "break" ? "" : "none";
   document.getElementById("tab-where").classList.toggle("active", tab === "where");
   document.getElementById("view-where").style.display = tab === "where" ? "" : "none";
+  document.getElementById("tab-sav").classList.toggle("active", tab === "sav");
+  document.getElementById("view-sav").style.display = tab === "sav" ? "" : "none";
+  if (tab === "sav") svCalc();
 }
 
 // ═══════════════════════════════════════════════
@@ -2695,7 +2810,7 @@ function onScanInput() {
 mcInit();
 bxInit();
 wmInit();
-qcInit();
+qcInit(); svInit();
 renderResults();
 </script>
 </body>
