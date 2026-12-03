@@ -2587,7 +2587,7 @@ function svEvalAll(rock) {
     const ctrl = e.gz >= 1 || inst <= 600;           // dá sa udržať v zelenej?
     const cls = m >= BX_MARGIN && ctrl ? "ok" : m >= 1 ? "tight" : "no";
     const lp = { "Hofstede-S2": 0, "Impact II": 1, "Helix II": 2 }[op.laser];
-    const score = cls === "no" ? 9000 - m * 100 : (cls === "ok" ? 0 : 1000) + (ctrl ? 0 : 400) + gi * 100 + op.s * 12 + lp * 5 + (op.l ? (inst > 600 ? -3 : 4) : 0) - Math.min(m, 3);
+    const score = cls === "no" ? 9000 - m * 100 : (cls === "ok" ? 0 : 1000) + (ctrl ? 0 : 400) + gi * 100 + op.s * 12 + lp * 5 + inst / 100 + Math.max(0, inst - 1000) / 10 + (op.l ? 4 : 0) - Math.min(m, 3); // nad ~1000 instability radšej Impact + Lifeline
     out.push({ op, g, e, m, inst, gz: e.gz, cls, score, thr: Math.min(1, 1 / m) });
   }));
   return out.sort((a, b) => a.score - b.score);
