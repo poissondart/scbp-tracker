@@ -1269,16 +1269,18 @@ input{outline:none}
 <div class="panel compact-panel">
   <div class="panel-header"><span class="panel-title">▸ Ťahák podľa veľkosti</span><span class="panel-meta" id="svTabMeta"></span></div>
   <div class="panel-body"><div class="bx-otab sv-tab" id="svTable"></div>
-  <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Model je kalibrovaný na jednom kameni a podľa videa skôr podceňuje – skutočné limity budú asi o niečo vyššie.</div></div>
+  <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Helix kalibrovaný na kameňoch z videí (85 t Waveshift, 108 t Sabir, crafted +36 %) a na tvojom 58 t (stock, 3× Surge – sila bola). Hofstede z fragmentov vo videu. Odhad – zapisuj si, čo si zlomil.</div></div>
 </div>
 <div class="panel compact-panel">
   <div class="panel-header"><span class="panel-title">▸ Postup</span></div>
   <div class="panel-body"><div class="bx-check-l">
+  0. Pred veľkým kameňom daj na Helix 3 nové Surge (počet nabití sa nezobrazuje – staré vyhoď).<br>
   1. Naskenuj kameň → zadaj hmotnosť (a resistance/instability zo skenu).<br>
-  2. Gadget polož podľa odporúčania. Vo vesmíre drž pri kladení v ruke zbraň/medgun – postava sa ustáli. Sabir ukladaj znova, kým neukáže 90–98 %.<br>
+  2. Gadget polož podľa odporúčania. Vo vesmíre drž pri kladení v ruke zbraň/medgun – postava sa ustáli. Sabir ukladaj znova, kým neukáže 90–98 % (vyššie % = väčšie zníženie resistance) – keď ukazuje málo, polož ho na iné miesto kameňa. Gadget s čiernym displejom po oprave multitoolom funguje, displej naskočí na kameni.<br>
   3. Sadni do odporúčanej veže. Helix max. 30 m od kameňa, Hofstede do 60 m. Laser vypni a zapni → zelená zóna sa zobrazí v správnej veľkosti.<br>
   4. Najprv bez modulov. Surge aktivuj až keď vidíš, že na zelenú nemáš silu, a po jednom. So Surge je zelená pri nižšom throttli – pred ňou uber.<br>
-  5. V zelenej throttle po 1 %. Keď kameň skáče → Lifeline (Impact). Ide to do červenej → rýchlo uber.<br>
+  5. V zelenej throttle po 1 % (sleduj číslo, nie koliesko naslepo). Keď kameň skáče → Lifeline (Impact). Ide to do červenej → rýchlo uber. Helix + 3× Surge bez gadgetu na veľkom kameni = instability ~1 100 pri úzkej zelenej → ľahko prestrelí a vybuchne.<br>
+  5b. Hofstede: sekundu pred rozbitím pusti laser (−10 % instability, menšia strata).<br>
   6. Fragmenty: prepni hore na „Fragment“, zadaj hmotnosť. Väčšinou stačí Hofstede bez gadgetu.<br>
   7. Zbieraj všetko – kvalitný je len pocket (10–16 % kameňa, Q 580–1000), zvyšok ~322.
   </div>
@@ -1793,6 +1795,9 @@ function calcMass() {
 // BREAK — data 4.10 (Ironanvil Gaming), MOLE / S2 lasers
 // ═══════════════════════════════════════════════
 const BX_K = 0.27;        // potrebný výkon = k × mass × (1 + R_eff/100); kalibrované v 4.10
+// Helix II prekalibrovaný (dec 2026): video Isma Blades 85 t res 77 Waveshift @~93 % a 108,6 t res 85 Sabir @~96 % (crafted +36 %),
+// in-game: stock Helix + 3× Surge bez gadgetu na 58 t Savrilium mal silu navyše (prestrelil). Hofstede sedí s 0,27.
+const BX_KL = { "Helix II": 0.18 };
 const BX_MARGIN = 1.2;    // bezpečná rezerva
 
 // minP, maxP, slots, R/LI/OCWS/CR v %
@@ -1934,7 +1939,8 @@ function bxEval(t, rock, gadgetName) {
   gz *= 1 + (G.OCWS || 0) / 100;
   li *= 1 + (G.LI || 0) / 100;
   const hasAct = mods.some(m => m.act);
-  const need = (rf) => BX_K * rock.mass * (1 + Math.max(0, rock.res * rf * gR) / 100);
+  const K = BX_KL[t.laser] || BX_K;
+  const need = (rf) => K * rock.mass * (1 + Math.max(0, rock.res * rf * gR) / 100);
   const pas = { P: L.maxP * pPas, need: need(rPas) };
   const act = { P: L.maxP * pPas * pAct, need: need(rPas * rAct) };
   [pas, act].forEach(x => { x.margin = x.P / x.need; x.throttle = x.need / x.P; });
@@ -2082,7 +2088,7 @@ function bxCompute() {
   const icon = { ok: "✓ SETUP OK", tight: "⚠ TESNE", no: "✗ NESTAČÍ" }[status];
   out.innerHTML = `<div class="bx-rec bx-${status}"><div class="bx-status">${icon}</div>${rec}${gtip ? `<div class="bx-gtip">${gtip}</div>` : ""}</div>${teamHtml}`;
   document.getElementById("bxDetails").innerHTML = `<div class="bx-dhead">Detail po vežiach</div>${cards}
-    <div class="bx-foot">Potrebný výkon = 0,27 × mass × (1 + R/100), R upravené laserom, modulmi a gadgetom. Rezerva ${BX_MARGIN}×. Koeficient overený na jednom kameni v 4.10 — berte ako odhad.</div>`;
+    <div class="bx-foot">Potrebný výkon = k × mass × (1 + R/100), R upravené laserom, modulmi a gadgetom (k: Helix 0,18, ostatné 0,27). Rezerva ${BX_MARGIN}×. Kalibrované na 4 kameňoch z videí a hry (4.10) — berte ako odhad.</div>`;
 }
 
 
