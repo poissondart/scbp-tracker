@@ -1272,6 +1272,27 @@ input{outline:none}
   <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Helix kalibrovaný na tvojich kameňoch (stock): 58 t s 3× Surge prešiel, 68,7 t (res 67 %) s 3× Surge + Waveshift zastal na ~10 %. Hofstede z fragmentov vo videu. Odhad – zapisuj si, čo si zlomil.</div></div>
 </div>
 <div class="panel compact-panel">
+  <div class="panel-header"><span class="panel-title">▸ Môj denník breakov</span><span class="panel-meta">vlastná kalibrácia</span></div>
+  <div class="panel-body">
+    <div class="mc-note">Po každom pokuse zapíš, čo si použil a ako to dopadlo. Z toho appka vypočíta skutočnú silu tvojich laserov. Najpresnejšie je zapísať throttle, pri ktorom bar <b>začal rásť</b>.</div>
+    <div class="sv-in">
+      <div><label>Laser</label><select class="mc-input" id="svlLaser"><option>Helix II</option><option>Hofstede-S2</option><option>Impact II</option></select></div>
+      <div><label>Surge (aktívne)</label><select class="mc-input" id="svlS"><option>0</option><option>1</option><option>2</option><option selected>3</option></select></div>
+      <div><label>Gadget</label><select class="mc-input" id="svlG"><option>—</option><option>Waveshift</option><option>Sabir</option><option>BoreMax</option></select></div>
+      <div><label>Hmotnosť (t)</label><input class="mc-input" id="svlMass" type="text" inputmode="decimal"></div>
+      <div><label>Res % pôvodná</label><input class="mc-input" id="svlRes" type="text" inputmode="decimal"></div>
+      <div><label>Lifeline</label><select class="mc-input" id="svlL"><option value="0">nie</option><option value="1">áno</option></select></div>
+      <div><label>Výsledok</label><select class="mc-input" id="svlRes2"><option value="ok">zlomil</option><option value="over">prestrelil (sila bola)</option><option value="fail">bar stál / nešlo</option></select></div>
+      <div><label>Throttle začiatok rastu %</label><input class="mc-input" id="svlThr" type="text" inputmode="decimal" placeholder="nepovinné"></div>
+      <div><label>Poznámka</label><input class="mc-input" id="svlNote" type="text" placeholder="napr. stál na 10 %"></div>
+    </div>
+    <div class="sv-mode"><button class="bx-apply" onclick="svlFill()">Predvyplniť z hora</button><button class="bx-apply" onclick="svlAdd()">Zapísať</button><button class="bx-apply" onclick="svlCopy()">Kopírovať pre Clauda</button></div>
+    <label class="mc-note" style="display:block;margin:4px 0"><input type="checkbox" id="svlUse" onchange="svlToggle(this.checked)"> Počítať s mojou kalibráciou z denníka</label>
+    <div id="svlCal" class="mc-note"></div>
+    <div class="bx-otab sv-tab" id="svlList"></div>
+  </div>
+</div>
+<div class="panel compact-panel">
   <div class="panel-header"><span class="panel-title">▸ Postup</span></div>
   <div class="panel-body"><div class="bx-check-l">
   0. Pred veľkým kameňom daj na Helix 3 nové Surge (počet nabití sa nezobrazuje – staré vyhoď).<br>
@@ -1939,7 +1960,7 @@ function bxEval(t, rock, gadgetName) {
   gz *= 1 + (G.OCWS || 0) / 100;
   li *= 1 + (G.LI || 0) / 100;
   const hasAct = mods.some(m => m.act);
-  const K = BX_KL[t.laser] || BX_K;
+  const K = (typeof SVL_K !== "undefined" && SVL_K[t.laser]) || BX_KL[t.laser] || BX_K;
   const need = (rf) => K * rock.mass * (1 + Math.max(0, rock.res * rf * gR) / 100);
   const pas = { P: L.maxP * pPas, need: need(rPas) };
   const act = { P: L.maxP * pPas * pAct, need: need(rPas * rAct) };
@@ -2636,6 +2657,84 @@ function svInit() {
   svMode(0);
 }
 
+// ═══ DENNÍK BREAKOV — vlastné dáta → kalibrácia k pre každý laser ═══
+const SVL_KEY = "minerscan_breaklog_v1", SVL_USE_KEY = "minerscan_breaklog_use";
+var SVL_K = {};
+const SVL_SEED = [{ d: "2026-12-03", laser: "Helix II", s: 3, l: 0, g: "Waveshift", mass: 68735, res: 67, r: "fail", thr: null, note: "bar stál na ~10 %, sken s laserom ukazoval res 47 %" }];
+function svlLoad() { try { const v = JSON.parse(localStorage.getItem(SVL_KEY)); if (Array.isArray(v)) return v; } catch (e) {} return SVL_SEED.slice(); }
+function svlSave(v) { try { localStorage.setItem(SVL_KEY, JSON.stringify(v)); } catch (e) {} }
+// k, pri ktorom by laser presne vyrovnal potrebu (margin = 1)
+function svlKeq(x) {
+  const mods = [...Array(x.s).fill("Surge"), ...(x.l ? ["Lifeline"] : [])];
+  const save = SVL_K; SVL_K = {};
+  const e = bxEval({ laser: x.laser, mods }, { mass: x.mass, res: x.res, inst: 500 }, x.g);
+  SVL_K = save;
+  const K = BX_KL[x.laser] || BX_K, a = e.hasAct ? e.act : e.pas;
+  return a.P / (a.need / K);
+}
+function svlCalib(log) {
+  const out = {};
+  ["Helix II", "Hofstede-S2", "Impact II"].forEach(L => {
+    const xs = log.filter(x => x.laser === L); if (!xs.length) return;
+    let lo = 0, hi = Infinity; const pts = [];
+    xs.forEach(x => {
+      const k = svlKeq(x);
+      if (x.thr) pts.push(k * x.thr / 100);
+      else if (x.r === "fail") lo = Math.max(lo, k);
+      else hi = Math.min(hi, k);
+    });
+    let k = null;
+    if (pts.length) { pts.sort((a, b) => a - b); k = pts[Math.floor(pts.length / 2)]; }
+    else if (lo && hi < Infinity) k = (lo + hi) / 2;
+    else if (lo) k = lo * 1.03; else if (hi < Infinity) k = hi * 0.97;
+    out[L] = { k, lo, hi, n: xs.length, pts: pts.length, conflict: lo && hi < Infinity && lo > hi };
+  });
+  return out;
+}
+function svlRender() {
+  const log = svlLoad(), cal = svlCalib(log), use = document.getElementById("svlUse").checked;
+  SVL_K = {};
+  if (use) Object.entries(cal).forEach(([L, c]) => { if (c.k && !c.conflict) SVL_K[L] = c.k; });
+  document.getElementById("svlCal").innerHTML = Object.keys(cal).length ? Object.entries(cal).map(([L, c]) =>
+    `<b>${L}</b>: ${c.n} záznam(ov) → k ${c.k ? c.k.toFixed(3) : "?"} (appka ${(BX_KL[L] || BX_K).toFixed(2)})` +
+    (c.lo ? ` · nešlo ⇒ k ≥ ${c.lo.toFixed(3)}` : "") + (c.hi < Infinity ? ` · prešlo ⇒ k ≤ ${c.hi.toFixed(3)}` : "") +
+    (c.conflict ? ` · <i>záznamy si odporujú – skontroluj ich</i>` : "")).join("<br>") + `<br>Menšie k = silnejší laser.` : "Zatiaľ žiadne záznamy.";
+  const R = { ok: "zlomil", over: "prestrelil", fail: "nešlo" };
+  document.getElementById("svlList").innerHTML = log.length ? `<table><tr><th>dátum</th><th style="text-align:left">čím</th><th>t</th><th>res</th><th>výsledok</th><th></th></tr>` +
+    log.map((x, i) => `<tr><td>${x.d.slice(5)}</td><td class="l">${x.laser.replace("-S2", "").replace(" II", "")}${x.s ? ` +${x.s}S` : ""}${x.l ? "+L" : ""}${x.g !== "—" ? ` · ${x.g}` : ""}</td><td>${(x.mass / 1000).toFixed(1)}</td><td>${x.res}</td><td class="bx-oc ${x.r === "fail" ? "no" : "ok"}">${R[x.r]}${x.thr ? ` @${x.thr} %` : ""}</td><td><button class="bx-apply" onclick="svlDel(${i})">×</button></td></tr>` +
+      (x.note ? `<tr><td></td><td class="l" colspan="5" style="color:var(--tx3)">${x.note.replace(/</g, "&lt;")}</td></tr>` : "")).join("") + `</table>` : "";
+  svCalc();
+}
+function svlFill() {
+  const m = num(document.getElementById("svMass").value), r = num(document.getElementById("svRes").value);
+  if (m) document.getElementById("svlMass").value = m;
+  if (r != null) document.getElementById("svlRes").value = r;
+}
+function svlAdd() {
+  let mass = num(document.getElementById("svlMass").value), res = num(document.getElementById("svlRes").value);
+  if (!mass || res == null) { alertMsg("Zadaj hmotnosť a pôvodnú resistance."); return; }
+  if (mass < 1000) mass *= 1000;
+  const thr = num(document.getElementById("svlThr").value);
+  const x = { d: new Date().toISOString().slice(0, 10), laser: document.getElementById("svlLaser").value, s: +document.getElementById("svlS").value,
+    l: +document.getElementById("svlL").value, g: document.getElementById("svlG").value, mass, res, r: document.getElementById("svlRes2").value,
+    thr: thr && thr > 0 && thr <= 100 ? thr : null, note: document.getElementById("svlNote").value.trim() };
+  const log = svlLoad(); log.push(x); svlSave(log);
+  ["svlThr", "svlNote"].forEach(id => document.getElementById(id).value = "");
+  svlRender();
+}
+function svlDel(i) { const log = svlLoad(); log.splice(i, 1); svlSave(log); svlRender(); }
+function svlToggle(on) { try { localStorage.setItem(SVL_USE_KEY, on ? "1" : ""); } catch (e) {} svlRender(); }
+function svlCopy() {
+  const txt = "MinerScan denník breakov\n" + svlLoad().map(x => `${x.d} | ${x.laser} +${x.s}×Surge${x.l ? " +Lifeline" : ""} | gadget ${x.g} | ${(x.mass / 1000).toFixed(1)} t | res ${x.res} % | ${x.r}${x.thr ? ` | throttle ${x.thr} %` : ""}${x.note ? ` | ${x.note}` : ""}`).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => alertMsg("Skopírované – vlož to Claudovi."), () => { prompt("Skopíruj:", txt); });
+}
+function alertMsg(m) { const el = document.getElementById("svlCal"); const old = el.innerHTML; el.innerHTML = `<b>${m}</b>`; setTimeout(() => svlRender(), 1800); }
+function svlInit() {
+  let use = false; try { use = localStorage.getItem(SVL_USE_KEY) === "1"; } catch (e) {}
+  document.getElementById("svlUse").checked = use;
+  svlRender();
+}
+
 function switchTab(tab) {
   document.getElementById("tab-scan").classList.toggle("active", tab === "scan");
   document.getElementById("tab-mass").classList.toggle("active", tab === "mass");
@@ -2817,7 +2916,7 @@ function onScanInput() {
 mcInit();
 bxInit();
 wmInit();
-qcInit(); svInit();
+qcInit(); svInit(); svlInit();
 renderResults();
 </script>
 </body>
