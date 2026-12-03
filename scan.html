@@ -2071,10 +2071,10 @@ const BX_ORE_CFGS = [
 ];
 // Špecifiká rúd (SpaceToads V.O.I.D. ore report, 4.10.3, Nov 2026)
 const BX_ORE_INFO = {
-  Savrilium: { g: "Sabir", alt: "BoreMax", pocket: "Väčšina kameňa má kvalitu ~322, kvalitný je len <b>pocket 10–16 % s Q 580–1000</b> – vidíš ho v skene ako druhý riadok Savrilia.",
-    tip: "Sabir zníži resistance, ale zvýši instability – keď kameň skáče, maj so sebou BoreMax.",
+  Savrilium: { g: "Waveshift", alt: "Sabir", y: 0.35, pocket: "Väčšina kameňa má kvalitu ~322, kvalitný je len <b>pocket 10–16 % s Q 580–1000</b> – vidíš ho v skene ako druhý riadok Savrilia.",
+    tip: "Savrilium má malú zelenú zónu a Helix ju zmenší o 60 % → základ je <b>Waveshift</b> (zelená ×2, instability −35 %; plnenie v zelenej o 30 % pomalšie, Surge sa míňa rýchlejšie). <b>Sabir</b> len na najväčšie kamene, ktoré s Waveshiftom nepohneš. BoreMax sem nie (resistance +10 %, zelenú nezväčší). Prax: crafted Helix +36 % + 3× Surge + Waveshift zlomil 85 t (res 77 %, inst 864) pri ~93 % throttle.",
     refine: "Dinyx alebo Ferron (max. výťažok) – Dinyx ~19 h / 32 SCU, Ferron ~polovica. XCR najrýchlejší, ale najhorší výťažok.",
-    sell: "Golden Riviera 150k · PSS Delta 130k · Levski 110k", where: "Glaciem Ring, Keeger Belt, geóda na QV Breaker Station" },
+    sell: "Golden Riviera 150k · PSS Delta 130k · Levski 110k · surový (nerafinovaný) ~38k/SCU na Stanton Gateway (Nyx)", where: "Glaciem Ring, Keeger Belt, geóda na QV Breaker Station" },
   Stileron: { g: "BoreMax", alt: "Sabir", pocket: "Väčšina kameňa má kvalitu ~330 (pod štandardom 500), kvalitný je len <b>pocket 10–16 % s Q 517–1000</b>.",
     tip: "Stileron je veľmi nestabilný (instability ~870) → <b>BoreMax</b> (−70 % instability), Sabir vynechaj.",
     refine: "Žiadna stanica nemá bonus – Ruin, Checkmate, Orbituary alebo brána. Dinyx/Ferron pre výťažok.",
@@ -2120,21 +2120,22 @@ function bxRenderOrePanel(rock, gadget) {
     <div class="bx-plan-sub" style="margin-top:6px">Fragmenty pri resistance ${rock.res} % / instability ${rock.inst}, bez gadgetu</div>
     <div class="mc-note">Fragment má vlastnú resistance (čistý ${ore} ~60 %) – naskenuj ho, prepíš hodnoty hore a tabuľka sa prepočíta.</div>
     <div class="bx-otab"><table>${head}${rows}</table></div>
-    <div class="mc-note">Zvýraznené = prvá konfigurácia, ktorá to dá s rezervou (najbezpečnejšie vľavo). Lifeline stiahne instability → čistejší break, menej straty. Prax (crafted Hofstede +32 %): čistý ${ore} do ~12 t Surge + Lifeline, 13–14 t 1× Surge, do ~27 t 2× Surge.</div>
+    <div class="mc-note">Zvýraznené = prvá konfigurácia, ktorá to dá s rezervou (najbezpečnejšie vľavo). Lifeline stiahne instability → čistejší break, menej straty. Prax (crafted Hofstede +32 %): čistý ${ore} do ~12 t Surge + Lifeline, 13–14 t 1× Surge, do ~18–19 t 2× Rieger-C3 (bez aktívnych), do ~27 t 2× Surge. Fragmenty z veľkého kameňa majú zvyčajne max. 25–30 t.</div>
     <div class="bx-plan-sub" style="margin-top:8px">Odhad výťažku</div>
     <div class="bx-frag"><span>${ore} v kameni</span><input class="mc-input" id="bxOrePct" type="text" inputmode="decimal" placeholder="% spolu"><span>SCU kameňa</span><input class="mc-input" id="bxOreScu" type="text" inputmode="decimal" placeholder="SCU"></div>
     <div class="mc-note" id="bxOreYield"></div>
     <div class="bx-plan-sub" style="margin-top:8px">Checklist</div>
     <div class="bx-check-l">☐ 3 nové Surge na Helixe (7 nabití, počet sa nezobrazuje) + bedňa Surge/Lifeline/Focus III na palube<br>
-    ☐ Sabir: ukladaj znova, kým neukáže 90–98 %<br>☐ Helix do 30 m, Hofstede do 60 m · lasery na plný výkon<br>
+    ☐ Gadget podľa rudy (Savrilium: Waveshift, najväčšie Sabir) · Sabir ukladaj znova, kým neukáže 90–98 %<br>☐ Vo vesmíre pri kladení gadgetu drž v ruke zbraň/medgun – postava sa ustáli<br>☐ Helix do 30 m, Hofstede do 60 m · lasery na plný výkon<br>
     ☐ Laser vypni/zapni → správna veľkosť zelenej zóny<br>☐ Throttle po 1 % (v zelenej 96–97 %), nie kolieskom naslepo<br>
     ☐ Hofstede: pusti laser tesne pred rozbitím (−10 % instability)<br>☐ Zloženie fragmentov netreba riešiť – zbieraj všetko (na break stačí ich resistance/mass) · strata nad 10 % = prehriatie</div></div>`;
   const y = () => {
     const pct = num(document.getElementById("bxOrePct").value), scu = num(document.getElementById("bxOreScu").value);
     const o = document.getElementById("bxOreYield");
     if (!pct || !scu) { o.innerHTML = "Zadaj % rudy (súčet oboch riadkov zo scanu) a SCU kameňa."; return; }
-    const raw = scu * pct / 100 * 0.95, ref = raw * 0.45;
-    o.innerHTML = `Vyzbierané ≈ <b>${raw.toFixed(1)} SCU</b> (−5 % straty) → po rafinácii (45 %) ≈ <b>${ref.toFixed(1)} SCU</b>${price ? ` · ≈ <b>${Math.round(ref * price).toLocaleString("sk-SK")} aUEC</b>` : ""}` +
+    const yf = (BX_ORE_INFO[ore] && BX_ORE_INFO[ore].y) || 0.45;
+    const raw = scu * pct / 100 * 0.95, ref = raw * yf;
+    o.innerHTML = `Vyzbierané ≈ <b>${raw.toFixed(1)} SCU</b> (−5 % straty) → po rafinácii (${Math.round(yf * 100)} %) ≈ <b>${ref.toFixed(1)} SCU</b>${price ? ` · ≈ <b>${Math.round(ref * price).toLocaleString("sk-SK")} aUEC</b>` : ""}` +
       (BX_ORE_INFO[ore] ? `<br>Z toho kvalitný pocket (10–16 %) ≈ <b>${(ref * 0.10).toFixed(1)}–${(ref * 0.16).toFixed(1)} SCU</b> rafinovanej – ak scan ukáže 2 riadky, zadaj % len pocketu a máš presnejšie číslo.` : "");
   };
   ["bxOrePct", "bxOreScu"].forEach(id => document.getElementById(id).addEventListener("input", y)); y();
