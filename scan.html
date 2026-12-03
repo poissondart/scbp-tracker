@@ -1269,7 +1269,7 @@ input{outline:none}
 <div class="panel compact-panel">
   <div class="panel-header"><span class="panel-title">▸ Ťahák podľa veľkosti</span><span class="panel-meta" id="svTabMeta"></span></div>
   <div class="panel-body"><div class="bx-otab sv-tab" id="svTable"></div>
-  <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Helix kalibrovaný na kameňoch z videí (85 t Waveshift, 108 t Sabir, crafted +36 %) a na tvojom 58 t (stock, 3× Surge – sila bola). Hofstede z fragmentov vo videu. Odhad – zapisuj si, čo si zlomil.</div></div>
+  <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Helix kalibrovaný na tvojich kameňoch (stock): 58 t s 3× Surge prešiel, 68,7 t (res 47 %) s 3× Surge + Waveshift zastal na ~10 %. Hofstede z fragmentov vo videu. Odhad – zapisuj si, čo si zlomil.</div></div>
 </div>
 <div class="panel compact-panel">
   <div class="panel-header"><span class="panel-title">▸ Postup</span></div>
@@ -1797,7 +1797,7 @@ function calcMass() {
 const BX_K = 0.27;        // potrebný výkon = k × mass × (1 + R_eff/100); kalibrované v 4.10
 // Helix II prekalibrovaný (dec 2026): video Isma Blades 85 t res 77 Waveshift @~93 % a 108,6 t res 85 Sabir @~96 % (crafted +36 %),
 // in-game: stock Helix + 3× Surge bez gadgetu na 58 t Savrilium mal silu navyše (prestrelil). Hofstede sedí s 0,27.
-const BX_KL = { "Helix II": 0.18 };
+const BX_KL = { "Helix II": 0.21 }; // 3. 12.: stock Helix + 3× Surge + Waveshift na 68,7 t (res 47 %) zastal ~10 % → k ≥ 0,20; 58 t prešiel → k ≤ 0,22
 const BX_MARGIN = 1.2;    // bezpečná rezerva
 
 // minP, maxP, slots, R/LI/OCWS/CR v %
@@ -2088,7 +2088,7 @@ function bxCompute() {
   const icon = { ok: "✓ SETUP OK", tight: "⚠ TESNE", no: "✗ NESTAČÍ" }[status];
   out.innerHTML = `<div class="bx-rec bx-${status}"><div class="bx-status">${icon}</div>${rec}${gtip ? `<div class="bx-gtip">${gtip}</div>` : ""}</div>${teamHtml}`;
   document.getElementById("bxDetails").innerHTML = `<div class="bx-dhead">Detail po vežiach</div>${cards}
-    <div class="bx-foot">Potrebný výkon = k × mass × (1 + R/100), R upravené laserom, modulmi a gadgetom (k: Helix 0,18, ostatné 0,27). Rezerva ${BX_MARGIN}×. Kalibrované na 4 kameňoch z videí a hry (4.10) — berte ako odhad.</div>`;
+    <div class="bx-foot">Potrebný výkon = k × mass × (1 + R/100), R upravené laserom, modulmi a gadgetom (k: Helix 0,21, ostatné 0,27). Rezerva ${BX_MARGIN}×. Kalibrované na 4 kameňoch z videí a hry (4.10) — berte ako odhad.</div>`;
 }
 
 
