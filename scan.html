@@ -1269,7 +1269,7 @@ input{outline:none}
 <div class="panel compact-panel">
   <div class="panel-header"><span class="panel-title">▸ Ťahák podľa veľkosti</span><span class="panel-meta" id="svTabMeta"></span></div>
   <div class="panel-body"><div class="bx-otab sv-tab" id="svTable"></div>
-  <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Helix kalibrovaný na tvojich kameňoch (stock): 58 t s 3× Surge prešiel, 68,7 t (res 67 %) s 3× Surge + Waveshift zastal na ~10 %. Hofstede z fragmentov vo videu. Odhad – zapisuj si, čo si zlomil.</div></div>
+  <div class="mc-note">Odporúčanie = najjemnejšia možnosť, ktorá to zlomí s rezervou 1,2× a dá sa ukočírovať (zelená zóna vs. instability). Helix kalibrovaný na tvojich kameňoch (stock): 58 t s 3× Surge prešiel, 68,7 t (res 67 %) s 3× Surge + Waveshift zastal na ~10 %, 55 t (res 84 %) s Waveshiftom išiel až pri 100 % throttle. Hofstede z fragmentov vo videu. Odhad – zapisuj si, čo si zlomil.</div></div>
 </div>
 <div class="panel compact-panel">
   <div class="panel-header"><span class="panel-title">▸ Môj denník breakov</span><span class="panel-meta">vlastná kalibrácia</span></div>
@@ -1818,7 +1818,7 @@ function calcMass() {
 const BX_K = 0.27;        // potrebný výkon = k × mass × (1 + R_eff/100); kalibrované v 4.10
 // Helix II prekalibrovaný (dec 2026): video Isma Blades 85 t res 77 Waveshift @~93 % a 108,6 t res 85 Sabir @~96 % (crafted +36 %),
 // in-game: stock Helix + 3× Surge bez gadgetu na 58 t Savrilium mal silu navyše (prestrelil). Hofstede sedí s 0,27.
-const BX_KL = { "Helix II": 0.20 }; // 3. 12.: stock Helix + 3× Surge + Waveshift na 68,7 t (pôvodná res 67 %, sken s Helixom 47 %) zastal ~10 % → k ≈ 0,19; 58 t prešiel → k ≤ 0,22
+const BX_KL = { "Helix II": 0.22 }; // 5. 12.: 55 t res 84 % + Waveshift + 3× Surge → bar rástol až pri 100 % throttle (k ≈ 0,22); 68,7 t res 67 % stál; 58 t prešiel
 const BX_MARGIN = 1.2;    // bezpečná rezerva
 
 // minP, maxP, slots, R/LI/OCWS/CR v %
@@ -2109,7 +2109,7 @@ function bxCompute() {
   const icon = { ok: "✓ SETUP OK", tight: "⚠ TESNE", no: "✗ NESTAČÍ" }[status];
   out.innerHTML = `<div class="bx-rec bx-${status}"><div class="bx-status">${icon}</div>${rec}${gtip ? `<div class="bx-gtip">${gtip}</div>` : ""}</div>${teamHtml}`;
   document.getElementById("bxDetails").innerHTML = `<div class="bx-dhead">Detail po vežiach</div>${cards}
-    <div class="bx-foot">Potrebný výkon = k × mass × (1 + R/100), R upravené laserom, modulmi a gadgetom (k: Helix 0,20, ostatné 0,27). Rezerva ${BX_MARGIN}×. Kalibrované na 4 kameňoch z videí a hry (4.10) — berte ako odhad.</div>`;
+    <div class="bx-foot">Potrebný výkon = k × mass × (1 + R/100), R upravené laserom, modulmi a gadgetom (k: Helix 0,22, ostatné 0,27). Rezerva ${BX_MARGIN}×. Kalibrované na 4 kameňoch z videí a hry (4.10) — berte ako odhad.</div>`;
 }
 
 
@@ -2660,7 +2660,7 @@ function svInit() {
 // ═══ DENNÍK BREAKOV — vlastné dáta → kalibrácia k pre každý laser ═══
 const SVL_KEY = "minerscan_breaklog_v1", SVL_USE_KEY = "minerscan_breaklog_use";
 var SVL_K = {};
-const SVL_SEED = [{ d: "2026-12-03", laser: "Helix II", s: 3, l: 0, g: "Waveshift", mass: 68735, res: 67, r: "fail", thr: null, note: "bar stál na ~10 %, sken s laserom ukazoval res 47 %" }];
+const SVL_SEED = [{ d: "2026-12-03", laser: "Helix II", s: 3, l: 0, g: "Waveshift", mass: 68735, res: 67, r: "fail", thr: null, note: "bar stál na ~10 %, sken s laserom ukazoval res 47 %" }, { d: "2026-12-05", laser: "Helix II", s: 3, l: 0, g: "Waveshift", mass: 55026, res: 84, r: "over", thr: 100, note: "bar rástol až pri 100 %, prestrelil do červenej, minuli sa Surge" }];
 function svlLoad() { try { const v = JSON.parse(localStorage.getItem(SVL_KEY)); if (Array.isArray(v)) return v; } catch (e) {} return SVL_SEED.slice(); }
 function svlSave(v) { try { localStorage.setItem(SVL_KEY, JSON.stringify(v)); } catch (e) {} }
 // k, pri ktorom by laser presne vyrovnal potrebu (margin = 1)
