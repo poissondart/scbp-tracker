@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC plán ťažby a craftingu</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a10;--bg2:#0d1118;--bg3:#13181f;--line:#1e2530;--line2:#2a3341;--tx:#e8eef5;--tx2:#9ca5b3;--tx3:#5a6473;
+--green:#4ade80;--amber:#fbbf24;--red:#f87171;--blue:#60a5fa;--violet:#a78bfa;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--blue)}
+header{padding:18px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1420,var(--bg))}
+h1{font-family:Orbitron,sans-serif;font-size:19px;margin:0 0 4px;letter-spacing:.04em}
+.sub{color:var(--tx2);font-size:12px}
+.sub a{margin-right:10px}
+nav{position:sticky;top:0;z-index:5;background:rgba(7,10,16,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px 10px}
+nav a{flex:none;color:var(--tx2);text-decoration:none;font:500 11px var(--mono);padding:5px 9px;border:1px solid var(--line2);border-radius:3px}
+nav a:hover{color:var(--green);border-color:var(--green)}
+main{max-width:860px;margin:0 auto;padding:10px 12px 60px}
+section{margin-top:22px}
+h2{font-family:Orbitron,sans-serif;font-size:14px;letter-spacing:.06em;color:var(--green);margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+h2 .cnt{font:500 11px var(--mono);color:var(--tx3)}
+h3{font:700 11px var(--mono);color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px}
+.intro{color:var(--tx2);font-size:13px;background:var(--bg2);border:1px solid var(--line);padding:9px 11px;border-radius:4px}
+.item{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:4px;margin:6px 0}
+.item.p1{border-left-color:var(--green)}.item.p2{border-left-color:var(--blue)}.item.wait{border-left-color:var(--violet)}.item.off{border-left-color:var(--tx3)}.item.warn{border-left-color:var(--amber)}
+.item.done{opacity:.5}.item.done .t{text-decoration:line-through}
+.row{display:flex;gap:10px;align-items:flex-start;padding:9px 11px}
+.row input{margin-top:3px;width:17px;height:17px;accent-color:var(--green);flex:none;cursor:pointer}
+.body{flex:1;min-width:0}
+.t{font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.tag{font:500 10.5px var(--mono);padding:1px 6px;border-radius:3px;background:var(--bg3);color:var(--tx2);border:1px solid var(--line2)}
+.tag.g{color:var(--green);border-color:#244d33}.tag.b{color:var(--blue);border-color:#22395c}.tag.a{color:var(--amber);border-color:#5a4615}.tag.v{color:var(--violet);border-color:#3f3566}.tag.r{color:var(--red);border-color:#5c2626}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:5px 11px 5px 38px;font:500 11px var(--mono);color:var(--tx3)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";}
+details[open] summary::before{content:"▾ "}
+.more{padding:2px 12px 10px 38px;color:var(--tx2);font-size:13px}
+.more ul{margin:4px 0;padding-left:18px}.more li{margin:2px 0}
+.more table{border-collapse:collapse;font:12px var(--mono);margin:6px 0;width:100%}
+.more td,.more th{border:1px solid var(--line2);padding:3px 6px;text-align:left}
+.more th{color:var(--tx3);font-weight:500}
+.w{color:var(--amber)}
+.bar{height:4px;background:var(--bg3);border-radius:2px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn{font:500 11px var(--mono);background:var(--bg3);color:var(--tx2);border:1px solid var(--line2);padding:5px 9px;border-radius:3px;cursor:pointer}
+.btn:hover{color:var(--green);border-color:var(--green)}
+ol.steps{padding-left:20px;color:var(--tx2)}ol.steps li{margin:5px 0}
+.src a{display:block;font:12px var(--mono);word-break:break-all;margin:2px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛏ PLÁN ŤAŽBY A CRAFTINGU</h1>
+  <div class="sub">Star Citizen 4.10.3 · prevedené z Google Docu 4. 12. 2026 · zaškrtnutia sa ukladajú v tomto prehliadači<br>
+  <a href="scan.html">→ MinerScan</a><a href="https://docs.google.com/document/d/1kSyJFYsqQ32Yfny1jVFKSPqZgTd1wVLfcF7bdxisQnE/edit">→ Google Doc</a></div>
+  <div class="bar"><i id="prog"></i></div>
+</header>
+<nav>
+  <a href="#stav">Stav</a><a href="#mat">Materiály</a><a href="#proj">Projekty</a><a href="#runy">Runy</a><a href="#postup">Postup</a><a href="#bp">Blueprinty</a><a href="#kvalita">Kvalita</a><a href="#zdroje">Zdroje</a>
+</nav>
+<main>
+
+<section id="stav">
+  <h2>STAV</h2>
+  <div class="intro">Cieľ: dokončovať projekty postupne a počas jedného runu zbierať viac užitočných materiálov. Množstvá sú vstupy do craftingu <b>po rafinácii</b> – pri ťažbe počítaj s rezervou. Nie sú to zostávajúce množstvá po odpočítaní inventára.<br><br>
+  CQ7 a P6 sú vybavené. Na rade sú <b>štíty FR-66/FR-76</b> a <b>energetické kanóny M4A/M5A pre F8C</b>, potom S2 powerplanty. Mining lasery čakajú na blueprinty (Shubin). Deadbolty sú odložené – v 5.0 je balistika slabšia voči energii a štíty ju tlmia viac.</div>
+</section>
+
+<section id="mat"><h2>PRIORITA MATERIÁLOV <span class="cnt" id="cnt-mat"></span></h2><div id="mat-list"></div></section>
+<section id="proj"><h2>PROJEKTY <span class="cnt" id="cnt-proj"></span></h2><div id="proj-list"></div></section>
+<section id="runy"><h2>MINING RUNY <span class="cnt" id="cnt-runy"></span></h2>
+  <div class="intro">Každá lokalita je samostatný run, netreba ich robiť ako jednu trasu. <span class="w">Pri lokalitách vždy over, či má ruda vlastné kamene alebo je len prímes</span> (MinerScan → KDE).</div>
+  <div id="runy-list"></div></section>
+
+<section id="postup">
+  <h2>AKO POSTUPOVAŤ</h2>
+  <ol class="steps">
+    <li><b>RMB polia</b> (Stileron loďou s BoreMaxom) + <b>Pyro IV</b> (Feynmaline s ROC)</li>
+    <li><b>Aberdeen</b> – Dolivine a Hadanite ručne, Feynmaline s ROC, Agricium a Titanium loďou</li>
+    <li><b>CRU-L5 / Wala alebo Hurston</b> – Beryl; Copper na Clio, Euterpe alebo Lyria</li>
+    <li><b>Nyx</b> – Savrilium, Sadaryx na QV Breaker Station</li>
+    <li>Adir + Ignis (Riccite na predaj/Wolf) podľa potreby</li>
+  </ol>
+  <div class="intro">Iron netreba cielene hľadať – na lasery stačí bežná kvalita. Hadanite má všade len ~6 %, zbieraj ho popri Doliviniu (~35 %). Najprv odlož materiály na štíty fighterov, až potom pokračuj na štyri FR-86. Savrilium 900+ môže trvať dlho – ak sú skôr hotové materiály na štíty, dokonči najprv štíty.</div>
+</section>
+
+<section id="bp"><h2>BLUEPRINTY A WIKELO <span class="cnt" id="cnt-bp"></span></h2>
+  <div class="intro">Poradie: Shubin (lasery) → Foxwell v Stantone → InterSec v Nyxe → samostatný run na DCHS-05. Prispôsob podľa odomknutej reputácie.</div>
+  <div id="bp-list"></div></section>
+
+<section id="kvalita">
+  <h2>KVALITA A LOKALITY</h2>
+  <div class="intro">
+  <ul style="margin:0;padding-left:18px">
+    <li>Percentá výskytu sú z databázových tabuliek, nie garantované percento kameňov pri prelete. Feynmaline 100 % = zastúpenie v ROC poole, nie kvalita.</li>
+    <li>Kvalita nezávisí od lokality v rámci systému – skenuj a preskakuj pod 800. Pyro má mierne lepšie rozdelenie kvality.</li>
+    <li><b>Savrilium a Stileron:</b> väčšina kameňa ~322 / ~330; 800+ a 900+ je len v pockete (10–16 % kameňa), ktorý sken ukáže ako samostatný riadok.</li>
+    <li><b>Rafinéria drží kvalitu podľa vstupu, nepriemeruje.</b> Kvalitný pocket nepredávaj s bulkom.</li>
+    <li>Pred patchom: suroviny v ore pods a skladoch podľa skúseností (Isma Blades) prežili posledný patch – čo netreba na craft, nerafinuj.</li>
+  </ul></div>
+</section>
+
+<section id="zdroje" class="src">
+  <h2>ZDROJE</h2>
+  <a href="https://sccraftlab.com/blueprints">sccraftlab.com – recepty a modifikátory kvality (4.10.3)</a>
+  <a href="https://scblueprintfinder.duckdns.org/">SC Blueprint Finder – lokality vrátane prímesí</a>
+  <a href="https://api.star-citizen.wiki/items/fr-66">star-citizen.wiki – štíty FR-66 / FR-76 / FR-86</a>
+  <a href="https://api.star-citizen.wiki/items/js-400">star-citizen.wiki – powerplanty JS-400 / QuadraCell MT</a>
+  <a href="https://api.star-citizen.wiki/missions/wikelo-navy-f7">star-citizen.wiki – Wikelo Navy F7</a>
+  <a href="https://starcitizen.tools/Savrilium">starcitizen.tools – lokality rúd</a>
+</section>
+<div class="tools"><button class="btn" onclick="resetAll()">Zrušiť všetky zaškrtnutia</button></div>
+</main>
+
+<script>
+// p: p1/p2/wait/off · done: predvolene hotové
+const MAT = [
+  {g:"Priorita 1", id:"m-stil800", p:"p1", t:"Stileron 800+", q:"1,84 SCU", use:"Field Array – 2× FR-66 (F7A) + 2× FR-76 (F8C), sila štítu",
+   more:"Kvalitný je len pocket (10–16 % kameňa, Q 517–1000), zvyšok ~330. Ťaž v RMB poliach (deep space pri starých bázach) s <b>BoreMaxom</b>. Na Pyro IV len ~2 %. Predaj: Nyx Gateway 150k, Pyro outposty 130k."},
+  {g:"Priorita 1", id:"m-feyn", p:"p1", t:"Feynmaline 800+ (ROC)", q:"156 ks", use:"Frequency Controller štítov oboch fighterov",
+   more:"Pyro IV (100 % ROC poolu), Aberdeen (64 %), Terminus. Spoj s lodnou ťažbou cez ATLS GEO."},
+  {g:"Priorita 1", id:"m-stil500", p:"p1", t:"Stileron 500+", q:"1,14 SCU", use:"Shell štítov oboch fighterov (integrita)", more:"Zbieraj spolu so Stileronom 800+."},
+  {g:"Priorita 1", id:"m-doli", p:"p1", t:"Dolivine 800+ (ideál 900+, ručne)", q:"144 ks", use:"Aperture Iris 4× M4A + 4× M5A – F8C (hlavný vplyv na dmg)",
+   more:"Ručne takmer všade (~35 %). Aberdeen je najlepšie miesto – spolu s Hadanitom."},
+  {g:"Priorita 1", id:"m-hada", p:"p1", t:"Hadanite 800+ (ideál 900+, ručne)", q:"144 ks", use:"Emitter 4× M4A + 4× M5A – F8C (dmg)",
+   more:"Vzácny, všade ~6 % (Aberdeen, Daymar, Adir, Pyro IV). Lepšia lokalita neexistuje – zbieraj popri Doliviniu."},
+  {g:"Priorita 1", id:"m-agri", p:"p1", t:"Agricium – kvalita nerozhoduje", q:"7,20 SCU", use:"Frame 4× M4A + 4× M5A – F8C (len HP)",
+   more:"Pozor – na mnohých miestach len prímes v Titaniu/Aslarite/Ouratite. Over v MinerScan → KDE, kde má vlastné kamene."},
+  {g:"Priorita 2", id:"m-beryl", p:"p2", t:"Beryl 900+", q:"1 SCU", use:"2× S2 powerplant – F7A + F8C", more:"CRU-L5 (~18 %), na mnohých povrchoch len 2 %."},
+  {g:"Priorita 2", id:"m-savr", p:"p2", t:"Savrilium 900+", q:"1,70 SCU", use:"2× S2 powerplant – F7A + F8C",
+   more:"Glaciem Ring / Keeger Belt (Nyx), ~2 % (1 z 50 kameňov). 900+ len z pocketu (10–16 %, Q 580–1000). Gadget: <b>Waveshift</b>, na najväčšie kamene Sabir. Sólo s Helixom do ~55 t (MinerScan → SAV). Rafinácia ~35 %."},
+  {g:"Priorita 2", id:"m-stil", p:"p2", t:"Stileron – kvalita neurčená", q:"2,44 SCU", use:"Shell oboch S2 powerplantov"},
+  {g:"Priorita 2", id:"m-coru", p:"p2", t:"Corundum – čo najvyššia kvalita", q:"0,04 SCU / puška", use:"Frame pušky Skarnov „Raider Camo“ – spätný ráz",
+   more:"Recept: Corundum 0,04 SCU (spätný ráz ×1,4 → ×0,6) + Copper 0,02 SCU (kadencia ×0,88 → ×1,12) + Sadaryx 1 ks (dmg ×0,925 → ×1,075). Sadaryx a Copper už mám.<br><b>Vlastné kamene:</b> Aberdeen (~30 %), Arial (22 %), Pyro deep-space (~15 %). <span class='w'>Hurston, Ita, Magda, Aaron Halo, Nyx pásy – len prímes v Aluminiu.</span> Ťaží sa ľahko (instability 50, resistance 0,1)."},
+  {g:"Čaká na blueprint", id:"m-copper", p:"wait", t:"Copper – čo najvyššia kvalita", q:"0,57 SCU", use:"3× S2 mining laser – výkon",
+   more:"Mám 858. Vlastné kamene: Clio, Euterpe, Lyria, Yela Belt, Aaron Halo, Pyro I (~33 %), Pyro IV (~26 %), Terminus (~21 %). <span class='w'>Ignis, Hurston, Ita, Arial, Monox, deep space – len prímes v Tine.</span> Na Deluge treba 0,10 SCU Copper 800+ a 0,20 SCU Iron 800+."},
+  {g:"Čaká na blueprint", id:"m-sada", p:"wait", t:"Sadaryx – čo najvyššia kvalita (ručne)", q:"39 ks", use:"3× S2 mining laser – výkon", more:"QV Breaker Station v Keeger Belt (Nyx), kontrakt Shubin „QV Breaker Station Mining Rights“."},
+  {g:"Čaká na blueprint", id:"m-iron", p:"wait", t:"Iron – kvalita nerozhoduje", q:"1,92 SCU", use:"3× S2 mining laser – odolnosť", more:"Zbieraj priebežne."},
+  {g:"Odložené", id:"m-ti", p:"off", t:"Titanium 900+ (inak aj 800+)", q:"3,74 SCU", use:"2× Deadbolt V – Liberator"},
+  {g:"Odložené", id:"m-ricc", p:"off", t:"Riccite 900+ (inak aj 800+)", q:"1,12 SCU", use:"2× Deadbolt V – Liberator"},
+  {g:"Odložené", id:"m-iron2", p:"off", t:"Iron – bez priority kvality", q:"7,48 SCU", use:"2× Deadbolt V – Liberator"},
+];
+const PROJ = [
+  {id:"p-orepods", p:"p1", t:"Enhanced Ore Pods (MOLE)", tags:[["hotové","g"]], done:true},
+  {id:"p-morozov", p:"p1", t:"Morozov-SH (Core, Arms, Legs)", tags:[["hotové","g"]], done:true, more:"Helma zatiaľ nie je vybraná."},
+  {id:"p-fr", p:"p1", t:"Štíty 2× FR-66 (F7A) + 2× FR-76 (F8C)", tags:[["na rade","g"]], more:"Materiály: Stileron 800+ (Field Array), Stileron 500+ (Shell), Feynmaline 800+ (Frequency Controller) – pozri Materiály, priorita 1."},
+  {id:"p-m4a", p:"p1", t:"F8C – 4× M4A (S2) + 4× M5A (S3)", tags:[["na rade","g"],["energia","b"]],
+   more:"Energetické kanóny namiesto Deadboltov (v 5.0 energia +145 % vs. balistika +116 %).<table><tr><th></th><th>Agricium</th><th>Hadanite</th><th>Dolivine</th><th>čas</th></tr><tr><td>M4A</td><td>0,64 SCU</td><td>13</td><td>13</td><td>16 min</td></tr><tr><td>M5A</td><td>1,16 SCU</td><td>23</td><td>23</td><td>28 min</td></tr><tr><td>spolu</td><td>7,20 SCU</td><td>144</td><td>144</td><td></td></tr></table>Dolivine = Aperture Iris (najväčší vplyv na dmg), Hadanite = Emitter (dmg), Agricium = Frame (len HP).<br><span class='w'>Blueprint zatiaľ nemám</span> – Nyx misie, Contractor pool (Shimmer, Obscura, M3A–M5A)."},
+  {id:"p-s2pp", p:"p2", t:"2× S2 powerplant (F7A + F8C)", tags:[["potom","b"]], more:"Beryl 900+ a Savrilium 900+, Shell zo Stileronu. JS-400 a QuadraCell MT majú rovnaký recept."},
+  {id:"p-skarnov", p:"p2", t:"Puška Skarnov „Raider Camo“", tags:[["chýba Corundum","a"]],
+   more:"<table><tr><th>slot</th><th>materiál</th><th>množstvo</th><th>kvalita Q0 → Q1000</th></tr><tr><td>Frame</td><td>Corundum</td><td>0,04 SCU</td><td>spätný ráz ×1,4 → ×0,6</td></tr><tr><td>Wiring</td><td>Copper</td><td>0,02 SCU</td><td>kadencia ×0,88 → ×1,12</td></tr><tr><td>Lenses</td><td>Sadaryx</td><td>1 ks</td><td>dmg ×0,925 → ×1,075</td></tr></table>Craft 2 min 30 s. Blueprint: InterSec „Target Shattered Blade“ (Nyx). Zdroj: sccraftlab.com."},
+  {id:"p-fr86", p:"p2", t:"4× FR-86", tags:[["neskôr","b"]], more:"7,60 SCU Stileron 800+ (Field Array), 4,80 SCU Stileron 500+ (Shell), 680 Feynmaline 800+. Rozdelenie medzi lode neurčené. Field Array a Frequency Controller sa násobia: +21 % pri Q1000."},
+  {id:"p-mx", p:"p2", t:"S3 powerplant QuadraCell MX", tags:[["počet neurčený","v"]],
+   more:"Na 1 kus: 4,3 SCU Stileron (Shell, integrita ×0,8–1,2), 1,7 SCU Beryl (Voltage Regulator), 3 SCU Savrilium (Stator Cores). Perseus má 2× S3, Liberator 1×.<table><tr><th>kvalita</th><th>Beryl</th><th>Savrilium</th></tr><tr><td>0–249</td><td>−3</td><td>−2</td></tr><tr><td>250–349</td><td>−2</td><td>−1</td></tr><tr><td>350–499</td><td>−1</td><td>−1</td></tr><tr><td>500–699</td><td>0</td><td>0</td></tr><tr><td>700–799</td><td>+1</td><td>+1</td></tr><tr><td>800–899</td><td>+2</td><td>+1</td></tr><tr><td>900+</td><td>+3</td><td>+2</td></tr></table>Max +5 pipov. Blueprint MX aj JS-500: InterSec strike group. Savrilium využíva aj Umbra (S2 štít, 1,1 SCU) a Spicule (S2 QD, 0,5 SCU)."},
+  {id:"p-ndb", p:"p2", t:"NDB-28 / NDB-30 repeatery (Max Ox)", tags:[["blueprint mám","g"],["počet neurčený","v"]],
+   more:"<table><tr><th></th><th>Titanium (rám)</th><th>Gold (dmg)</th><th>Lindinium (dmg)</th><th>čas</th></tr><tr><td>NDB-28 (S2)</td><td>0,64</td><td>0,22</td><td>0,13</td><td>16 min</td></tr><tr><td>NDB-30 (S3)</td><td>1,16</td><td>0,40</td><td>0,23</td><td>28 min</td></tr></table>Lindinium: epic, extrémna resistance aj instability (Glaciem Ring, Keeger Belt ~10 %). Gold: Pyro IV, Bloom, Ignis, Vatra, Nyx (~18 %)."},
+  {id:"p-deluge", p:"p2", t:"Deluge (pasívny modul)", tags:[["blueprint mám","g"]], more:"Copper 0,10 SCU (min 800) + Iron 0,20 SCU (min 800)."},
+  {id:"p-wolf", p:"p2", t:"Metamaterial Test #146 – Alpha L-22 Wolf", tags:[["misia Extra Special Wolf","v"]],
+   more:"2 SCU Titanium 900+ (Substrate), 2 SCU Riccite 800+ (Lattice), 4× Yormandi Eye; craft 70 s. Minimálne kvality sú povinné, vyššia kvalita nič nemení. Riccite sa pri rozobratí nevráti."},
+  {id:"p-lasers", p:"wait", t:"3× S2 mining laser (MOLE)", tags:[["čaká na blueprint","v"]],
+   more:"Recept rovnaký pre všetky S2 lasery: 0,64 SCU Iron (odolnosť), 13× Sadaryx a 0,19 SCU Copper (výkon ×0,8–1,2 podľa kvality). Nekvalitný materiál laser oslabí."},
+  {id:"p-dead", p:"off", t:"Deadbolty II–V (F8C, F7A, Liberator)", tags:[["odložené","r"]],
+   more:"F8C 4× II + 4× III: 3,60 SCU Ti 900+, 1,04 Riccite 900+, 7,20 Iron. F7A 2× III + 2× IV: 3,24 Ti, 0,96 Riccite, 6,48 Iron. Liberator 2× V – pozri Materiály, odložené."},
+];
+const RUNS = [
+  {id:"r-aber", p:"p1", t:"Aberdeen – Stanton", goal:"Dolivine + Hadanite 800+ (ručne)", tags:[["M4A/M5A","g"]],
+   more:"Feynmaline 800+ s ROC (64 %), Titanium 900+ loďou (29 %), Corundum (vlastné kamene ~30 %). Agricium je tu len prímes v Titaniu. Jedno miesto na takmer všetko pre M4A/M5A."},
+  {id:"r-pyro4", p:"p1", t:"Pyro IV + RMB polia", goal:"Stileron 800+, Feynmaline (ROC)",
+   more:"Feynmaline 100 % ROC poolu. Stileron v RMB poliach (deep space pri starých bázach), na Pyro IV len ~2 %. Setup: BoreMax (instability ~870), Sabir vynechaj. Vedľajšie: Taranite (XL objednávky). Copper má na Pyro IV vlastné kamene (~26 %). Rafinácia Ruin, Checkmate, Orbituary."},
+  {id:"r-glac", p:"p2", t:"Glaciem Ring – Nyx", goal:"Savrilium 900+",
+   more:"Lindinium (NDB), Iron, Gold. Savrilium ~2 %. 900+ len z pocketu. Waveshift + Sabir + Surge so sebou (Surge len v Levski). Rafinácia Dinyx/Ferron. Predaj: Golden Riviera 150k, PSS Delta 130k, Levski 110k. Alternatíva: Keeger Belt."},
+  {id:"r-qv", p:"p2", t:"QV Breaker Station – Keeger Belt", goal:"Sadaryx (multitool)", more:"Prístup cez kontrakt Shubin „QV Breaker Station Mining Rights“. Spoj s runom na Savrilium."},
+  {id:"r-cru", p:"p2", t:"CRU-L5 – Stanton", goal:"Beryl 900+", more:"Titanium 900+. Beryl ~18 %, na mnohých povrchoch len 2 %."},
+  {id:"r-copper", p:"wait", t:"Copper: Clio / Euterpe / Lyria / Yela / Pyro I", goal:"Copper – najvyššia kvalita",
+   more:"Vlastné kamene Copperu. <span class='w'>Nechoď na Hurston, Ignis, Monox – tam je Copper len prímes v Tine.</span>"},
+  {id:"r-adir", p:"off", t:"Adir – Pyro", goal:"Riccite 900+", more:"Riccite ~43,5 % (Monox ~32,6 %). Na predaj a Wolfa. Iron priebežne."},
+  {id:"r-ignis", p:"off", t:"Ignis – Pyro", goal:"Riccite, Gold, Feynmaline", tags:[["nie na Copper","r"]], more:"Riccite 900+, Gold (NDB), Feynmaline s ROC. Spoj s Adirom."},
+  {id:"r-akiro", p:"warn", t:"Akiro Cluster – Pyro", goal:"NEOVERENÉ", tags:[["v hre nenájdené","r"]], more:"1. 12. pri Pyro I L3 nič nenájdené ani s pingom. Na asteroidový Copper skús Yela Belt alebo Aaron Halo (Stanton)."},
+];
+const BP = [
+  {id:"b-shubin", p:"p1", t:"6 · Shubin – blueprinty mining laserov", tags:[["Veteran dosiahnutý","g"]],
+   more:"Teraz XL Purchase Orders (13 SCU Taranite každá, 8 misií = 104 SCU) a Special Purchase Order: Mined Materials (1 laserový blueprint na 100 %; pool obsahuje Hofstede-S2, Helix II, Impact II…).<br>Taranite kúpiš: Samson &amp; Son's (Stanton) 18 792, Scarper's Turn na Terminuse 19 380 (malé zásoby), HDMS-Ryder/Woodruff 21 924. Over na kiosku, či je Raw alebo rafinovaný."},
+  {id:"b-foxwell", p:"p2", t:"1 · FR-86 – Foxwell Enforcement (Stanton)", more:"Orange Lvl. Contract: Protect Fuel Tanks and Escort Employees. Reputácia Sr. Contractor + úvodný Exciting New Opportunities with Foxwell Enforcement. FR-86 je v poole šiestich blueprintov – negarantované. Ak sa objaví ace pilot, zober Ace Interceptor Helmet (Wikelo). Alternatíva: Red Lvl. Defend/Protect Fuel Tanks."},
+  {id:"b-intersec", p:"p2", t:"InterSec (Nyx) – M4A/M5A, MX, Skarnov", more:"Blueprint M4A/M5A: Contractor pool. QuadraCell MX a JS-500: strike group. Skarnov Raider Camo: Target Shattered Blade."},
+  {id:"b-dead23", p:"off", t:"2 · Deadbolt II a III – InterSec", tags:[["odložené","r"]], more:"Assist People's Alliance Vessel Tranquility (Sr. Contractor). Pool Deadbolt I/II/III + ForceWall/CoverAll/FullBlock."},
+  {id:"b-dead5", p:"off", t:"3 · Deadbolt V / IV – InterSec", tags:[["odložené","r"]], more:"Strategic Bombing – zničiť dve relé balistikou alebo raketami (energia nefunguje). Pool Polar, Permafrost, Tempest, Deadbolt IV/V/VI."},
+  {id:"b-wikelo", p:"p2", t:"5 · Super Hornet od Wikela (Wikelo Navy F7)", tags:[["zbieranie","v"]],
+   more:"Odmena F7 Hornet Mk Wikelo (Super Hornet Mk II). Predpoklad: Wikelo Arrive to System.<ul><li>16× Wikelo Favor (50 MG Scrip za 1 → 800 MG Scrip)</li><li>5× Ace Interceptor Helmet (ace piloti v patrol kontraktoch)</li><li>3× DCHS-05 Orbital Positioning Comp-Board (Ruin Station, Ghost Arena, vault – Crypt Keycard)</li><li>1× Government Cartography Agency Medal (Pristine)</li></ul>",
+   subs:[["b-w-fav","16× Wikelo Favor"],["b-w-helm","5× Ace Interceptor Helmet"],["b-w-dchs","3× DCHS-05"],["b-w-medal","1× GCA Medal (Pristine)"]]},
+];
+
+const KEY = "sc_plan_v1";
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const isDone = x => (x.id in st) ? st[x.id] : !!x.done;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function item(x, extra) {
+  const tags = (x.tags || []).map(([t, c]) => `<span class="tag ${c}">${t}</span>`).join("");
+  const meta = [x.q ? `<span class="tag">${x.q}</span>` : "", x.goal ? `<span class="tag g">🎯 ${x.goal}</span>` : "", tags].join("");
+  const subs = (x.subs || []).map(([id, t]) => `<label style="display:block;margin:3px 0"><input type="checkbox" data-id="${id}" ${st[id] ? "checked" : ""}> ${t}</label>`).join("");
+  const more = (x.more || subs) ? `<details><summary>viac info</summary><div class="more">${x.more || ""}${subs ? `<div style="margin-top:6px">${subs}</div>` : ""}</div></details>` : "";
+  return `<div class="item ${x.p}${isDone(x) ? " done" : ""}" id="${x.id}"><div class="row"><input type="checkbox" data-id="${x.id}" ${isDone(x) ? "checked" : ""}>
+    <div class="body"><div class="t">${x.t}</div>${x.use ? `<div style="color:var(--tx2);font-size:12.5px">${x.use}</div>` : ""}<div class="meta">${meta}</div></div></div>${more}</div>`;
+}
+function renderGrouped(el, arr) {
+  let html = "", g = null;
+  arr.forEach(x => { if (x.g && x.g !== g) { g = x.g; html += `<h3>${g}</h3>`; } html += item(x); });
+  document.getElementById(el).innerHTML = html;
+}
+function counts() {
+  [["mat", MAT], ["proj", PROJ], ["runy", RUNS], ["bp", BP]].forEach(([k, a]) => {
+    const n = a.filter(isDone).length; document.getElementById("cnt-" + k).textContent = `${n} / ${a.length}`;
+  });
+  const all = [...MAT, ...PROJ, ...RUNS, ...BP]; document.getElementById("prog").style.width = (100 * all.filter(isDone).length / all.length) + "%";
+}
+function render() { renderGrouped("mat-list", MAT); renderGrouped("proj-list", PROJ); renderGrouped("runy-list", RUNS); renderGrouped("bp-list", BP); counts(); }
+document.addEventListener("change", e => {
+  const id = e.target.dataset && e.target.dataset.id; if (!id) return;
+  st[id] = e.target.checked; save();
+  const it = document.getElementById(id); if (it) it.classList.toggle("done", e.target.checked);
+  counts();
+});
+function resetAll() { if (confirm("Zrušiť všetky zaškrtnutia?")) { st = {}; save(); render(); } }
+render();
+</script>
+</body>
+</html>
